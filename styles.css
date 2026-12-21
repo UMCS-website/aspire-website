@@ -567,12 +567,19 @@ p { margin-bottom: var(--spacing-sm); }
     opacity: 1;
 }
 
-.funding-note {
+.funding-section {
+    padding: 3rem 0;
     text-align: center;
-    font-size: 0.9rem;
-    color: #555;
+}
+
+.funding-section .section-title {
+    font-size: 1.75rem;
+}
+
+.funding-note {
     max-width: 640px;
-    margin: 2rem auto 0;
+    margin: 0 auto;
+    text-wrap: balance;
 }
 
 /* Members Grid */
