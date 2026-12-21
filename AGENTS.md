@@ -3,9 +3,9 @@
 ## Project
 - UMCS（旧ASPIRE）の公式Webサイト。HTML / CSS / JavaScript、GitHub Pagesで運用する。
 - Repository: https://github.com/UMCS-website/aspire-website
-- Website（想定・未確認）: https://umcs-website.github.io/aspire-website/
+- Website（ユーザー提示URL）: https://umcs-website.github.io/aspire-website/
 - Organization `UMCS-website` への移管済み。作業時に実際のremoteとPages公開設定を確認する。
-- 詳細な運用ルールは `DEVELOPMENT.md` を必要に応じて参照する。
+- 詳細な運用ルールは `README.md` の日本語版の必要箇所を参照する。
 
 ## Task management
 - TODO・進捗・承認状況の正本は [UMCS website To-Do Tracker](https://docs.google.com/spreadsheets/d/1zcUD4JZPe1DUPUQsH99F5IVlKm3OUUrAME__GEad1IU/edit?gid=0#gid=0) とする。
@@ -13,13 +13,13 @@
 - スプシのStatusとGitの工程を一対一対応させる必要はない。無断で進捗・承認状況を更新しない。
 
 ## Git workflow
-- mainは正式公開用。main上で直接開発しない。恒久的なdevelopは設けない。
-- 作業前に現在のブランチ、git status、最新のmainとの差分を確認する。既存の未コミット変更を保護する。
-- 最新のmainを基点に、独立してレビューできる変更単位でブランチを作る。
+- `main` は正式公開用、`preview` は統合・レビュー用。直接開発せず、個別タスクは最新の `preview` から分岐する。
+- 作業前にブランチ、git status、リモートとの差分を確認し、既存の未コミット変更を保護する。preview未作成なら承認を得て初期整備する。
 - 命名: `task-12-publications`（IDは原則2桁、英小文字・ハイフン）。関連タスクは `task-05-06-research-page`、IDなしは `fix-broken-links` など。
 - コミットとPRは英語。タスクIDがあれば `[Task 12] Add DOI links` のように含める。
-- mainへの統合はPR経由。必要なレビュー・承認後にMergeする。
-- ブランチ別プレビューでレビューする方針。未導入の場合は `DEVELOPMENT.md` の要求仕様を参照し、公開設定を無断で変更しない。
+- 個別タスクはPR経由で `preview` に統合する。公開対象をまとめてレビューし、承認後に `preview` → `main` の公開用PRをMergeする。
+- レビュー対象のコミットを固定し、未承認の変更を正式公開しない。mainの緊急修正はpreviewにも同期する。
+- 共通プレビューURL（導入予定）: https://umcs-website.github.io/aspire-website/preview/ 。タスク別URLは作らない。公開設定はREADMEの仕様に従い、無断変更しない。
 
 ## Implementation
 - 既存の構成・デザインを尊重し、依頼範囲のみ変更する。不要な依存関係や大規模なリファクタリングを避ける。
