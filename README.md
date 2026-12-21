@@ -9,7 +9,7 @@
 This repository hosts the official website of UMCS (formerly ASPIRE), an international collaborative research project. Two maintainers manage the static HTML, CSS and JavaScript website using GitHub Pages. The main files are `index.html`, `members.html`, `research.html`, `publications.html`, `styles.css`, `script.js`, `favicon.svg` and `images/`. Check the actual structure before making changes.
 
 - Repository (transfer completed): https://github.com/UMCS-website/aspire-website
-- Website (expected URL; not yet verified): https://umcs-website.github.io/aspire-website/
+- Website (URL provided by maintainer): https://umcs-website.github.io/aspire-website/
 - [UMCS website To-Do Tracker](https://docs.google.com/spreadsheets/d/1zcUD4JZPe1DUPUQsH99F5IVlKm3OUUrAME__GEad1IU/edit?gid=0#gid=0)
 
 ### 2. Roles and responsibilities
@@ -22,7 +22,7 @@ This repository hosts the official website of UMCS (formerly ASPIRE), an interna
 
 ### 3. Git workflow
 
-Follow GitHub Flow. Keep `main` as the production branch; no permanent `develop` branch is needed. Normally create one branch per task, but closely related tasks may share a branch.
+Keep `main` for production and `preview` for integration and stakeholder review. Create task branches from the latest `preview`; merge task PRs into `preview` and release PRs from `preview` into `main`. Closely related tasks may share a branch. No additional permanent develop branch is needed.
 
 | Item | Example |
 |---|---|
@@ -37,24 +37,26 @@ Use two-digit task IDs where applicable, and English for branch names, commit me
 ### 4. Standard development workflow
 
 1. Check the task, materials and approval status in Google Sheets.
-2. Check `git status` for uncommitted changes and create a task branch from the latest `main`.
-3. Implement the changes using Codex or other tools.
-4. Test locally using Live Server or equivalent, and inspect `git diff`.
-5. Commit and push; verify that the preview has been generated.
-6. Open a PR targeting `main` and include the preview URL.
-7. Conduct technical and necessary content reviews. Address feedback on the same branch and push again.
-8. Merge after obtaining the necessary approvals.
-9. Verify the changes and functionality on the official website.
-10. Update the tracker, remove unnecessary branches and previews, and update local `main`.
+2. Check `git status` and create a task branch from the latest `preview`.
+3. Implement and test locally; inspect `git diff`.
+4. Commit, push and open a task PR targeting `preview`. Conduct technical review and address feedback on the task branch.
+5. Merge the task PR and verify the shared preview deployment. Record the task PR in the tracker.
+6. Group changes intended for the same release. Freeze the review scope and record the preview commit SHA; share the common URL with stakeholders.
+7. Address feedback through task PRs into `preview`. Recheck affected approvals after changes. Do not release unapproved changes; defer or remove them from the release scope through reviewed changes.
+8. Once all included changes are approved, open a release PR from `preview` to `main`. Confirm the reviewed commit and merge after required approval.
+9. Verify production deployment, update the tracker, clean up merged task branches and synchronize `preview` with `main` as needed. Keep both permanent branches. Do not squash or rebase release PRs if that would complicate branch synchronization; prefer a merge commit where permitted.
 
-Example (run after confirming that there are no uncommitted changes):
+Example (after checking for uncommitted changes; assumes `preview` already exists):
 
 ```sh
 git status
-git switch main
-git pull --ff-only origin main
+git fetch origin
+git switch preview
+git pull --ff-only origin preview
 git switch -c task-12-publications
 ```
+
+For emergency fixes to `main`, use a reviewed PR and synchronize the fix back into `preview` before the next release.
 
 ### 5. Google Sheets and Git
 
@@ -66,32 +68,27 @@ Do not enforce a one-to-one mapping between tracker statuses and Git operations.
 | Waiting for check | Awaiting confirmation of direction or content |
 | To do | Not started |
 | In progress | Implementation underway |
-| Ready for review | Changes are available for stakeholders to review |
+| Ready for review | Changes are integrated into preview and available for stakeholder review; implementation is not production release |
 | Done | Required approvals, publication and post-publication checks completed |
 
-### 6. Branch previews (planned feature)
+### 6. Shared preview (planned feature)
 
-Use GitHub Actions and GitHub Pages to provide branch-specific preview URLs within the same repository, preferably without external hosting services or additional repositories. This feature is not assumed to be implemented yet.
+Use GitHub Actions and GitHub Pages in the same repository, without additional hosting or repositories. The preview is not assumed to be implemented yet.
 
-Expected URLs (not yet verified):
-
-- Production: https://umcs-website.github.io/aspire-website/
-- Preview: https://umcs-website.github.io/aspire-website/preview/task-12-publications/
+- Production (`main`): https://umcs-website.github.io/aspire-website/
+- Shared preview (`preview`, planned): https://umcs-website.github.io/aspire-website/preview/
 
 #### Requirements
 
-- Update the corresponding preview when an eligible branch is pushed.
-- Maintain the production site from `main` and multiple previews simultaneously.
-- Assemble a single deployment artifact containing production and all required previews, since a Pages deployment may replace the entire site. Prevent deployment conflicts.
-- Remove obsolete previews when PRs close or branches are deleted.
-- Allow reviewers to access previews using only a URL.
-- Check preview labels, `noindex`, relative paths, navigation, images, canonical URLs and Open Graph metadata.
-- `noindex` is not access control. Never include information that is not authorized for public access in previews.
-- Include only necessary website assets in deployment artifacts; exclude `.local/`, internal materials, credentials and development notes.
+- Update the shared preview on changes to `preview` and production on changes to `main`. Do not create task-specific URLs.
+- Assemble one deployment artifact from both branches, with production at the root and preview under `preview/`. Serialize deployments and use current branch revisions so neither site is lost or rolled back by concurrent runs.
+- Show a preview label and apply `noindex`; verify relative paths, navigation, images, canonical URLs and Open Graph metadata. `noindex` is not access control; never publish confidential content.
+- Include only website assets; exclude `.local/`, credentials and internal development notes.
+- Keep the common URL stable. No per-task preview cleanup is needed.
 
 #### Implementation
 
-Use `chore-preview-deployment` as a candidate branch name. Investigate existing Pages settings, Actions, permissions and paths; design artifact retention, concurrency control and cleanup. Implement after maintainer approval and verify production impact and recovery procedures. Until previews are available, use screenshots or screen sharing for reviews rather than merging into `main` solely for review.
+Investigate existing Pages settings, Actions, permissions and paths. Bootstrap `preview` from `main` with maintainer approval. Use `chore-preview-deployment` for infrastructure changes, with an approved PR to `main` where necessary to establish the workflow; synchronize those changes into `preview`. Verify both sites, concurrent updates and recovery before relying on the feature. Until then, use local screenshots or screen sharing, not production merges solely for review.
 
 ### 7. Using Codex
 
@@ -100,17 +97,17 @@ Normally use one chat per task. Keep `AGENTS.md` limited to persistent rules and
 Example prompts:
 
 - “Review Task 12 and the existing code. Propose an implementation plan without editing anything yet.”
-- “Proceed with that plan. Create a task branch from the latest main and implement it.”
+- “Proceed with that plan. Create a task branch from the latest preview and implement it.”
 - “Check the changes and functionality. Do not commit yet.”
-- “Commit and push the changes, then open a PR.”
+- “Commit and push the changes, then open a PR targeting preview.”
 - “Address the review feedback on the same branch.”
-- “Approval has been obtained. Merge the PR and verify the production website.”
+- “All release changes have been approved. Open the preview-to-main release PR and verify production after the authorized merge.”
 
 A spreadsheet URL alone does not guarantee authenticated access from Codex. If access is unavailable, paste the relevant rows or save CSV copies in `.local/tracker/`. CSV files are snapshots and may be outdated. Consider read-only MCP or Google Sheets API integration if needed.
 
 ### 8. Organization and shared files
 
-Where both maintainers share administrative responsibility, appoint multiple Organization owners. The repository has been transferred to `UMCS-website`. Check the local remote, Pages configuration and migration from the previous URL. Direct pushes to `main` should be prohibited, PRs required, two-factor authentication enabled and merged branches cleaned up, subject to team agreement.
+Where both maintainers share administrative responsibility, appoint multiple Organization owners. The repository has been transferred to `UMCS-website`. Check the local remote, Pages configuration and migration from the previous URL. Direct pushes to `main` are prohibited by the current PR rule; equivalent protection for `preview` is recommended. Direct pushes to permanent branches should be prohibited, PRs required, two-factor authentication enabled and merged branches cleaned up, subject to team agreement.
 
 `AGENTS.md` and `README.md` are candidates for shared documentation. In a public repository, these files are publicly visible. Keep them local until publication of the spreadsheet URL and internal procedures has been approved. Store personal materials in `.local/` and exclude untracked files using `.git/info/exclude`:
 
@@ -126,7 +123,7 @@ Once sharing is approved, remove the exclusions for the two Markdown files and c
 
 - Confirm the production Pages URL, publication status and migration from the previous URL.
 - Check current Pages settings, Actions, branch protection and permissions.
-- Decide the preview implementation and publication scope.
+- Implement the agreed shared-preview approach; confirm deployment and publication scope.
 - Confirm Codex access to the tracker, existing statuses and approvers.
 - Agree on shared procedures and whether internal links may be published.
 
@@ -140,7 +137,7 @@ This guide is a proposed workflow based on prior discussions, not a record of fo
 国際共同研究プロジェクトUMCS（旧ASPIRE）の公式サイトを2人の運用者で継続管理する。HTML、CSS、JavaScriptによる静的サイトをGitHub Pagesで公開する。主なファイルは index.html、members.html、research.html、publications.html、styles.css、script.js、favicon.svg、images/。実際の構成は作業時に確認する。
 
 - Repository（移管済み）: https://github.com/UMCS-website/aspire-website
-- Website（想定・未確認）: https://umcs-website.github.io/aspire-website/
+- Website（運用者提示URL）: https://umcs-website.github.io/aspire-website/
 - TODO: https://docs.google.com/spreadsheets/d/1zcUD4JZPe1DUPUQsH99F5IVlKm3OUUrAME__GEad1IU/edit?gid=0#gid=0
 
 ### 2. 役割分担
@@ -151,7 +148,7 @@ This guide is a proposed workflow based on prior discussions, not a record of fo
 - Codex: AGENTS.mdに従って調査、実装、検証を支援する。
 
 ### 3. Git運用
-GitHub Flowを採用する。mainは正式公開用とし、恒久的なdevelopは作らない。原則1タスク1ブランチだが、密接に関連するタスクはまとめてよい。
+mainは正式公開用、previewは統合・レビュー用とする。最新previewから作業ブランチを作り、個別PRはpreviewへ、公開用PRはpreviewからmainへ統合する。原則1タスク1ブランチだが、関連タスクはまとめてよい。別途developは設けない。
 
 | 対象 | 例 |
 |---|---|
@@ -165,24 +162,26 @@ IDは原則2桁。ブランチ名、コミット、PRは英語。PRには目的�
 
 ### 4. 標準ワークフロー
 1. スプシでタスク、素材、承認状況を確認する。
-2. git statusで未コミット変更を確認し、最新mainから作業ブランチを作成する。
-3. Codex等で実装する。
-4. Live Server等でローカル確認し、git diffで変更範囲を確認する。
-5. commit・pushし、プレビューの生成を確認する。
-6. main向けPRを作成し、プレビューURLを記載する。
-7. 技術レビューと必要なコンテンツレビューを行う。指摘は同じブランチで修正し、再pushする。
-8. 必要な承認後にMergeする。
-9. 正式公開サイトで反映と動作を確認する。
-10. スプシの進捗を更新し、不要なブランチとプレビューを整理する。ローカルmainも更新する。
+2. git statusで未コミット変更を確認し、最新previewから作業ブランチを作成する。
+3. 実装し、Live Server等でローカル確認、git diffで差分を確認する。
+4. commit・pushし、preview向けの個別PRを作成する。技術レビューの指摘は作業ブランチで修正する。
+5. 個別PRをMergeし、共通プレビューへの反映を確認する。スプシにPRを紐づける。
+6. 同時公開予定の変更をまとめ、レビュー対象を固定してpreviewのコミットSHAを記録し、関係者に共通URLを共有する。
+7. 指摘はpreview向けPRで修正し、影響する承認を再確認する。未承認の変更は公開せず、レビューを経て公開対象から外すか延期する。
+8. 全対象の承認後、previewからmainへの公開用PRを作成し、レビュー済みコミットを確認して必要な承認後にMergeする。
+9. 正式サイトへの反映を確認し、スプシを更新、統合済み作業ブランチを整理する。必要に応じてpreviewをmainと同期する。常設2ブランチは削除しない。公開用PRは同期を容易にするため、許可されていればMerge commit方式を優先する。
 
-作業開始例（未コミット変更がないことを確認してから実行）:
+作業開始例（未コミット変更がないこと、previewが作成済みであることを確認）:
 
 ```sh
 git status
-git switch main
-git pull --ff-only origin main
+git fetch origin
+git switch preview
+git pull --ff-only origin preview
 git switch -c task-12-publications
 ```
+
+mainへの緊急修正もPRを経由し、次回公開前にpreviewへ同期する。
 
 ### 5. スプシとGitの関係
 StatusをGit操作と一対一対応させない。commitやpushのたびにスプシを更新する必要はない。タスクIDとPR URLで紐づける。以下は運用上の例であり、既存のStatusを変更する指示ではない。
@@ -193,44 +192,40 @@ StatusをGit操作と一対一対応させない。commitやpushのたびにス�
 | Waiting for check | 方針・内容確認待ち |
 | To do | 未着手 |
 | In progress | 実装中 |
-| Ready for review | 関係者が変更結果を確認できる状態 |
+| Ready for review | previewで関係者が確認できる状態（実装完了と正式公開は別） |
 | Done | 必要な承認、公開、公開後確認が完了 |
 
-### 6. ブランチ別プレビュー（今後の導入仕様）
-GitHub ActionsとGitHub Pagesで、同一リポジトリ内にブランチ別の公開URLを用意する。外部サービスや別リポジトリは原則不要とする。現時点では実装済みとはみなさない。
+### 6. 共通プレビュー（今後の導入仕様）
+GitHub ActionsとGitHub Pagesで同一リポジトリ内に共通プレビューを設ける。外部サービスや別リポジトリは不要とする。現時点では実装済みとはみなさない。
 
-想定URL（移管後・未確認）:
-- 正式: https://umcs-website.github.io/aspire-website/
-- プレビュー: https://umcs-website.github.io/aspire-website/preview/task-12-publications/
+- 正式（main）: https://umcs-website.github.io/aspire-website/
+- 共通プレビュー（preview、導入予定）: https://umcs-website.github.io/aspire-website/preview/
 
 #### 要求仕様
-- 対象ブランチのpushで対応するプレビューを更新する。
-- mainの正式サイトと複数のプレビューを同時に維持する。
-- Pagesのデプロイはサイト全体を置換し得るため、正式サイトと必要なプレビューを含む成果物を一元的に組み立てる。デプロイ競合を防止する。
-- PR終了・ブランチ削除時に不要なプレビューを整理する。
-- レビュワーはURLだけで閲覧できる。
-- プレビュー表示、noindex、相対パス、ナビゲーション、画像、canonical、OGPを確認する。
-- noindexはアクセス制限ではない。公開不可の情報はプレビューにも載せない。
-- 公開成果物は必要なWeb資産に限定し、.local/、内部資料、認証情報、開発用メモ等を除外する。
+- previewの更新で共通プレビュー、mainの更新で正式サイトを更新する。タスク別URLは作らない。
+- 両ブランチから正式サイトをルート、プレビューをpreview/に配置した単一の公開成果物を作る。デプロイを直列化し、最新のブランチを取得して競合による消失・巻き戻りを防ぐ。
+- プレビュー表示、noindex、相対パス、ナビゲーション、画像、canonical、OGPを確認する。noindexはアクセス制限ではないため、公開不可情報は載せない。
+- 公開成果物は必要なWeb資産に限定し、.local/、認証情報、内部メモを除外する。
+- 共通URLは固定し、タスク別プレビューの削除管理は行わない。
 
 #### 導入手順
-`chore-preview-deployment` を候補ブランチ名とする。既存のPages設定、Actions、権限、パス構成を調査し、成果物の保持・競合防止・削除方法を設計する。運用者の承認後に実装し、正式サイトへの影響と復旧方法を検証する。導入前はスクリーンショットや画面共有でレビューし、レビューのためだけにmainへ統合しない。
+既存Pages設定、Actions、権限、パスを調査する。運用者の承認後、mainからpreviewを初期作成する。基盤整備は `chore-preview-deployment` を候補とし、必要に応じてmain向けの承認済みPRで先にワークフローを導入し、previewにも同期する。両サイト、同時更新、復旧方法を検証する。導入前はスクリーンショットや画面共有でレビューし、レビュー目的だけでmainへ統合しない。
 
 ### 7. Codexの使い方
 1タスクにつき1チャットを基本とする。AGENTS.mdは恒久ルールだけに絞り、本READMEや素材は必要時のみ参照する。
 
 指示例:
 - 「Task 12の内容と既存コードを確認し、実装方針を提案して。まだ編集しないで」
-- 「その方針で最新mainから作業ブランチを作成し、実装して」
+- 「その方針で最新previewから作業ブランチを作成し、実装して」
 - 「変更内容と動作を確認して。まだcommitしないで」
-- 「commit・pushして、PRを作成して」
+- 「commit・pushして、preview向けPRを作成して」
 - 「レビュー指摘を同じブランチで修正して」
-- 「承認済みなのでmergeし、正式サイトを確認して」
+- 「公開対象は全て承認済み。previewからmainへの公開用PRを作成し、許可されたMerge後に正式サイトを確認して」
 
 スプシURLだけでCodexが認証・閲覧できるとは限らない。アクセスできなければ該当行を貼り付けるか、CSVを .local/tracker/ に保存する。CSVは取得時点のコピーであり、最新性に注意する。必要になればMCPやSheets APIによる読み取り連携を検討する。
 
 ### 8. Organizationと共有ファイル
-2人の共同管理責任者がいる場合はOrganizationのOwnerを複数設定する方針。リポジトリは `UMCS-website` へ移管済み。ローカルremote、Pages公開設定、旧URLからの移行状況を確認する。mainの直接push禁止、PR経由、2FA、統合済みブランチの整理を推奨する。設定は合意後に実施する。
+2人の共同管理責任者がいる場合はOrganizationのOwnerを複数設定する方針。リポジトリは `UMCS-website` へ移管済み。ローカルremote、Pages公開設定、旧URLからの移行状況を確認する。mainは既にPR必須ルールが有効。previewにも同様の保護を推奨する。2FA、統合済み作業ブランチの整理を推奨する。設定は合意後に実施する。
 
 AGENTS.mdとREADME.mdは共通ルールとして共有する候補。ただしPublicリポジトリではファイル自体も公開される。スプシURLや内部運用情報を公開してよいか確認するまではローカルに置く。個人資料は .local/ に置き、未追跡ファイルを .git/info/exclude で除外する。
 
@@ -245,7 +240,7 @@ AGENTS.mdとREADME.mdは共通ルールとして共有する候補。ただしPu
 ### 9. 未確定事項
 - 移管後の正式Pages URLと公開状況、旧URLからの移行状況。
 - 現在のPages設定、Actions、ブランチ保護、権限。
-- プレビュー機能の実装方式と公開範囲。
+- 合意した共通プレビュー方式の実装・公開範囲の確認。
 - スプシへのCodexのアクセス方法、既存Status、承認者。
 - 共通運用ルールおよび内部リンクの公開可否。
 
