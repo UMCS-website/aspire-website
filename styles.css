@@ -577,9 +577,24 @@ p { margin-bottom: var(--spacing-sm); }
 }
 
 .funding-note {
-    max-width: 640px;
+    max-width: 70ch;
     margin: 0 auto;
-    text-wrap: balance;
+    text-align: start;
+}
+
+:root:lang(en) .funding-note[lang="ja"],
+:root:lang(ja) .funding-note[lang="en"] {
+    display: none;
+}
+
+.funding-note a {
+    color: var(--primary-color);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.funding-note p:last-child {
+    margin-bottom: 0;
 }
 
 /* Members Grid */
