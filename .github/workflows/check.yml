@@ -1,0 +1,27 @@
+name: Check site
+
+on:
+  pull_request:
+    branches: [main, preview]
+  push:
+    branches: [preview]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: node --check script.js
+      - run: python3 scripts/build_site.py . . _site
+      - name: Check public files
+        run: |
+          if git grep -IlE 'docs[.]google[.]com/spreadsheets/d/' -- .; then
+            echo "Keep tracker URLs outside Git."
+            exit 1
+          fi
+          test -z "$(git ls-files -- .local/)"

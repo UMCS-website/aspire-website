@@ -1,0 +1,59 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Check site]
+    branches: [preview]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: umcs-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: preview
+          path: preview
+          persist-credentials: false
+      - name: Assemble both sites from current branch tips
+        run: |
+          for ref in production preview; do
+            echo "$ref $(git -C "$ref" rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+            node --check "$ref/script.js"
+          done
+          python3 production/scripts/build_site.py production preview _site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish both sites
+        id: deployment
+        uses: actions/deploy-pages@v5

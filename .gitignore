@@ -3,3 +3,12 @@
 images/pptx/image*
 images/pptx/media*.m4a
 images/pptx/media*.mov
+
+# Private working files, credentials and local build output
+/.local/
+/_site/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
