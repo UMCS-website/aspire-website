@@ -742,6 +742,69 @@ p { margin-bottom: var(--spacing-sm); }
     color: var(--text-light);
 }
 
+/* Research themes */
+.research-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+.research-nav p {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+    font-weight: 600;
+}
+
+.research-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+}
+
+.research-nav a span:first-child {
+    padding-right: 0.75rem;
+    border-right: 1px solid var(--border-subtle);
+}
+
+.research-themes {
+    max-width: 1000px;
+}
+
+.research-theme {
+    padding: clamp(2rem, 5vw, 4rem) 0;
+}
+
+.research-theme + .research-theme {
+    border-top: 2px solid var(--border-subtle);
+}
+
+.research-theme h2 {
+    color: var(--primary-color);
+}
+
+.theme-number {
+    display: block;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    color: var(--secondary-color);
+    margin-bottom: 0.5rem;
+}
+
+.research-topic {
+    margin-top: var(--spacing-md);
+}
+
+.research-topic + .research-topic {
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--border-subtle);
+}
+
+.research-theme p:last-child {
+    margin-bottom: 0;
+}
+
 /* Publication entries */
 .pub-list {
     display: flex;
