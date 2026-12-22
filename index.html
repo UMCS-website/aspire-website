@@ -25,6 +25,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:wght@700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        #news article { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--border-subtle); }
+        #news time { color: var(--secondary-color); font-weight: 600; }
+        #news h3 { color: var(--primary-color); margin-bottom: .5rem; line-height: 1.4; }
+        #news p { line-height: 1.7; margin: 0; }
+        @media (max-width: 700px) { #news article { grid-template-columns: 1fr; gap: .5rem; } }
+    </style>
 </head>
 <body>
 
@@ -82,6 +89,23 @@
             <svg class="hero-deco hero-deco-2" width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="100" cy="100" r="100" fill="var(--secondary-color)" opacity="0.05"/>
             </svg>
+        </section>
+
+        <section id="news" class="section" aria-labelledby="news-title">
+            <div class="container" style="max-width: 920px">
+                <div class="section-header">
+                    <h2 id="news-title" class="section-title" data-en="Recent News" data-ja="最新情報">Recent News</h2>
+                </div>
+                <!-- Add new articles above the latest entry. -->
+                <article>
+                    <time datetime="2026-12-17" data-en="17 December 2026" data-ja="2026年12月17日">17 December 2026</time>
+                    <div>
+                        <h3 data-en="Visit to NHK Enterprises to discuss sign language avatars" data-ja="NHKエンタープライズを訪問し、手話CG研究について意見交換">Visit to NHK Enterprises to discuss sign language avatars</h3>
+                        <p data-en="Professor Mayumi Bono of the National Institute of Informatics and Dr Zhidong Xiao of Bournemouth University visited NHK Enterprises (NEP) in Tokyo. Tsubasa Uchida of NHK Science &amp; Technology Research Laboratories joined the discussion." data-ja="国立情報学研究所の坊農真弓教授と英国ボーンマス大学のZhidong Xiao博士が、都内のNHKエンタープライズ（NEP）を訪問しました。NHK放送技術研究所の内田翼氏も意見交換に参加しました。">Professor Mayumi Bono of the National Institute of Informatics and Dr Zhidong Xiao of Bournemouth University visited NHK Enterprises (NEP) in Tokyo. Tsubasa Uchida of NHK Science &amp; Technology Research Laboratories joined the discussion.</p>
+                        <p data-en="The NEP team demonstrated how KIKI, a digital human, answers visitors’ questions in sign language. Professor Bono introduced research from the ASPIRE project and discussed how recordings of everyday conversations between signers could inform the development of signing avatars." data-ja="NEPの皆さんから、デジタルヒューマン「KIKI」が利用者の質問に手話で答える「手話コンシェルジュ」の実演がありました。坊農教授はASPIREプロジェクトの研究を紹介し、手話者同士の自然な会話を収録した映像を手話CGの開発にどう生かせるかについて、参加者と意見を交わしました。">The NEP team demonstrated how KIKI, a digital human, answers visitors’ questions in sign language. Professor Bono introduced research from the ASPIRE project and discussed how recordings of everyday conversations between signers could inform the development of signing avatars.</p>
+                    </div>
+                </article>
+            </div>
         </section>
 
         <!-- Principles -->
