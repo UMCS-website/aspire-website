@@ -13,15 +13,16 @@
 ### 公開の段階
 
 1. **通常の実装依頼はローカル確認まで。** 実装、差分確認、検証後に作業ブランチで `./site local` を起動し、変更ページのローカルURLを伝える。本人が表示を確認するまで止める。自動でステージ、commit、push、PR作成、マージ、外部公開をしない。「調査のみ」などの制限を優先する。
-2. **プレビューは本人のローカル確認と明示的な公開指示の後だけ。** `./site preview` で対象ファイルを確認し、英語のコミット文を入力する。作業ブランチから `preview` へのPR、チェックと承認、マージ、Pages反映を確認し、レビュー用URLとSHAを伝える。レビュー凍結中は許可なく更新しない。ここで止める。
-3. **本番は別途の明示的な公開指示が必要。** 全変更に対するメンバーの承認と、レビュー済みSHAが最新の `origin/preview` と一致することを確認してから `./site production` を使う。確認していないSHAを最新値で代用しない。`preview` → `main` のPRと公開反映を確認する。緊急修正は `preview` にも同期する。
+2. **プレビューは本人のローカル確認と明示的な公開指示の後だけ。** `./site preview` で対象ファイルを確認し、英語のコミット文を入力する。作業ブランチから `preview` へのPR、チェックと承認、マージ、Pages反映を確認し、共通プレビューとタスクPRのURLを伝える。レビュー凍結中は許可なく更新しない。ここで止める。
+3. **公開用PRの作成と本番公開を区別する。** 明示的な作成依頼で `./site production` を使い、`preview` → `main` のPRのURLを伝えて停止する。既存PRがあれば再利用し、作成依頼だけでマージしない。
+4. **本番公開は別途の明示的な指示後に限る。** 公開用PRの最新の全変更に対し、作成者以外の書き込み権限を持つ人が1人以上GitHubで「Approve」し、未解決の修正依頼がないことを確認する。再度 `./site production` を使い、必須チェック、マージ、配信を確認する。変更後は再承認を求める。コミットIDの記録や入力を利用者に求めない。緊急修正は `preview` にも同期する。
 
 ### 検証と報告
 
 - **編集作業後は毎回、コピーして使える英語のコミットメッセージ案を必ず提示する。** 変更内容を短い命令形で書く。IDがあれば `[Task 12] Add DOI links` のように含める。コミットとPRは英語にする。
 - 既存デザインを尊重し、不要な依存や大規模な改修を避ける。PC・スマートフォン、アクセシビリティ、リンク、画像、JS、両サイトのパスを確認する。研究内容や個人情報を推測しない。
 - 設定変更・基盤整備には別途明示的な許可が必要。履歴書き換え、破壊的な操作、保護ルールの回避は禁止。内部資料・認証情報はGitにも公開成果物にも含めない。
-- タスク別にブランチ、変更、検証結果、未確認事項、次の操作を日本語で報告する。ローカル確認・プレビュー・正式公開のどこまで進んだかを区別し、実行した場合のみPRと反映済みSHAを記載する。
+- タスク別にブランチ、変更、検証結果、未確認事項、次の操作を日本語で報告する。ローカル確認・プレビュー・正式公開のどこまで進んだかを区別し、PRのURL、承認状況、配信結果は確認できた範囲で記載する。
 
 ## English
 
@@ -34,12 +35,13 @@
 ### Publication stages
 
 1. **Stop at local review by default.** Implement the changes, inspect the diff, run checks, then run `./site local` on the working branch. Share the local URL of each changed page and wait for the maintainer to inspect it. Do not automatically stage, commit, push, open PRs, merge or publish. Respect narrower requests such as investigation only.
-2. **Publish to preview only after the maintainer has checked the local result and explicitly requested publication.** Use `./site preview`, check the files and enter an English commit message. Verify the PR from the working branch into `preview`, required checks and approvals, the merge and the Pages deployment. Share the preview URL and commit SHA, then stop. Do not change a frozen review without permission.
-3. **Production requires a separate explicit request.** Confirm member approval of all changes and check that the reviewed SHA matches the latest `origin/preview` before running `./site production`. Never substitute the latest SHA for an unverified review reference. Verify the PR from `preview` into `main` and the live site. Synchronize emergency fixes back to `preview`.
+2. **Publish to preview only after the maintainer has checked the local result and explicitly requested publication.** Use `./site preview`, check the files and enter an English commit message. Verify the PR from the working branch into `preview`, required checks and approvals, the merge and the Pages deployment. Share the preview and task PR URLs, then stop. Do not change a frozen review without permission.
+3. **Separate release PR creation from publication.** On explicit request, use `./site production` to open the `preview` → `main` PR. Share its URL and stop. Reuse an existing PR. A request to open a PR does not authorize merging.
+4. **Production requires a separate explicit request.** Require approval of the entire current revision on the GitHub release PR by at least one human with write access other than the author. Resolve outstanding change requests first. Run `./site production` again and verify required checks, merge and deployment. Request fresh approval after changes. Do not ask the user to record or enter commit IDs. Synchronize emergency fixes back to `preview`.
 
 ### Verification and reporting
 
 - **After every edit, suggest a copyable English commit message.** Use a short imperative sentence and include the task ID when available, for example `[Task 12] Add DOI links`. Write commits and PRs in English.
 - Respect the existing design. Avoid unnecessary dependencies and large refactors. Check desktop and mobile layouts, accessibility, links, images, JavaScript and both site paths. Never guess research details or personal information.
 - Obtain separate explicit authorization for settings and infrastructure changes. Do not rewrite history, perform destructive operations or bypass protections. Keep internal materials and credentials out of Git and published files.
-- Report in Japanese for each task. Include the branch, changes, test results, outstanding checks and next steps. Distinguish local review, preview and production. Include PRs and deployed SHAs only for completed operations.
+- Report in Japanese for each task. Include the branch, changes, test results, outstanding checks and next steps. Distinguish local review, preview and production. Report verified PR links, review status and deployment results.
