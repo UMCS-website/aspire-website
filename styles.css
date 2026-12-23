@@ -746,26 +746,47 @@ p { margin-bottom: var(--spacing-sm); }
 .research-nav {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 0.75rem;
+    margin-top: var(--spacing-md);
+    font-weight: 600;
 }
 
 .research-nav p {
     grid-column: 1 / -1;
     margin-bottom: 0;
-    font-weight: 600;
 }
 
-.research-nav a {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 3rem;
+.theme-summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.75rem;
+    padding: 0.875rem 1rem 0.625rem;
+    background: var(--bg-light);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--border-radius);
-    font-size: 1rem;
+    color: var(--primary-color);
 }
 
-.research-nav a span:first-child {
+.theme-index {
+    grid-row: span 2;
     padding-right: 0.75rem;
     border-right: 1px solid var(--border-subtle);
+}
+
+.theme-summary a {
+    justify-self: start;
+    align-self: end;
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+    color: var(--secondary-color);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.theme-summary a:hover,
+.theme-summary a:focus-visible {
+    color: var(--primary-color);
+    text-decoration-thickness: 2px;
 }
 
 .research-themes {

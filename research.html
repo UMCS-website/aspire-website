@@ -57,19 +57,35 @@
         <section class="hero" style="padding: 4rem 0;">
             <div class="container hero-content">
                 <h1 class="hero-title" data-en="Our Research" data-ja="研究紹介">Our Research</h1>
-                <nav class="page-nav research-nav" aria-labelledby="themes-label">
+                <nav class="research-nav" aria-labelledby="themes-label">
                     <p id="themes-label" data-en="Research themes" data-ja="研究テーマ">Research themes</p>
-                    <a href="#conversation-analysis"><span aria-hidden="true">1</span> <span data-en="Conversation Analysis" data-ja="会話分析">Conversation Analysis</span></a>
-                    <a href="#recognition-translation"><span aria-hidden="true">2</span> <span data-en="Recognition &amp; Translation" data-ja="認識と翻訳">Recognition &amp; Translation</span></a>
-                    <a href="#sign-avatar-ar"><span aria-hidden="true">3</span> <span data-en="Sign Avatar &amp; AR" data-ja="手話アバターと拡張現実（AR）">Sign Avatar &amp; AR</span></a>
-                    <a href="#evaluation-learning-tools"><span aria-hidden="true">4</span> <span data-en="Evaluation &amp; Learning Tools" data-ja="評価と学習ツール">Evaluation &amp; Learning Tools</span></a>
+                    <div class="theme-summary">
+                        <span class="theme-index" aria-hidden="true">1</span>
+                        <span id="conversation-analysis-name" data-en="Conversation Analysis" data-ja="会話分析">Conversation Analysis</span>
+                        <a id="conversation-analysis-link" href="#conversation-analysis" aria-labelledby="conversation-analysis-link conversation-analysis-name" data-en="Learn more" data-ja="詳しく見る">Learn more</a>
+                    </div>
+                    <div class="theme-summary">
+                        <span class="theme-index" aria-hidden="true">2</span>
+                        <span id="recognition-translation-name" data-en="Recognition &amp; Translation" data-ja="認識と翻訳">Recognition &amp; Translation</span>
+                        <a id="recognition-translation-link" href="#recognition-translation" aria-labelledby="recognition-translation-link recognition-translation-name" data-en="Learn more" data-ja="詳しく見る">Learn more</a>
+                    </div>
+                    <div class="theme-summary">
+                        <span class="theme-index" aria-hidden="true">3</span>
+                        <span id="sign-avatar-ar-name" data-en="Sign Avatar &amp; AR" data-ja="手話アバターと拡張現実（AR）">Sign Avatar &amp; AR</span>
+                        <a id="sign-avatar-ar-link" href="#sign-avatar-ar" aria-labelledby="sign-avatar-ar-link sign-avatar-ar-name" data-en="Learn more" data-ja="詳しく見る">Learn more</a>
+                    </div>
+                    <div class="theme-summary">
+                        <span class="theme-index" aria-hidden="true">4</span>
+                        <span id="evaluation-learning-tools-name" data-en="Evaluation &amp; Learning Tools" data-ja="評価と学習ツール">Evaluation &amp; Learning Tools</span>
+                        <a id="evaluation-learning-tools-link" href="#evaluation-learning-tools" aria-labelledby="evaluation-learning-tools-link evaluation-learning-tools-name" data-en="Learn more" data-ja="詳しく見る">Learn more</a>
+                    </div>
                 </nav>
             </div>
             <div class="hero-background"></div>
         </section>
 
         <div class="container research-themes">
-            <section class="research-theme" id="conversation-analysis" aria-labelledby="conversation-analysis-title">
+            <section class="research-theme" tabindex="-1" id="conversation-analysis" aria-labelledby="conversation-analysis-title">
                 <h2 id="conversation-analysis-title">
                     <span class="theme-number" data-en="Theme 1" data-ja="テーマ 1">Theme 1</span>
                     <span data-en="Conversation Analysis" data-ja="会話分析">Conversation Analysis</span>
@@ -109,7 +125,7 @@
                 </article>
             </section>
 
-            <section class="research-theme" id="recognition-translation" aria-labelledby="recognition-translation-title">
+            <section class="research-theme" tabindex="-1" id="recognition-translation" aria-labelledby="recognition-translation-title">
                 <h2 id="recognition-translation-title">
                     <span class="theme-number" data-en="Theme 2" data-ja="テーマ 2">Theme 2</span>
                     <span data-en="Recognition &amp; Translation" data-ja="認識と翻訳">Recognition &amp; Translation</span>
@@ -122,7 +138,7 @@
                 </article>
             </section>
 
-            <section class="research-theme" id="sign-avatar-ar" aria-labelledby="sign-avatar-ar-title">
+            <section class="research-theme" tabindex="-1" id="sign-avatar-ar" aria-labelledby="sign-avatar-ar-title">
                 <h2 id="sign-avatar-ar-title">
                     <span class="theme-number" data-en="Theme 3" data-ja="テーマ 3">Theme 3</span>
                     <span data-en="Sign Avatar &amp; AR" data-ja="手話アバターと拡張現実（AR）">Sign Avatar &amp; AR</span>
@@ -130,7 +146,7 @@
                 <p data-en="Details to follow." data-ja="研究紹介は準備中です。">Details to follow.</p>
             </section>
 
-            <section class="research-theme" id="evaluation-learning-tools" aria-labelledby="evaluation-learning-tools-title">
+            <section class="research-theme" tabindex="-1" id="evaluation-learning-tools" aria-labelledby="evaluation-learning-tools-title">
                 <h2 id="evaluation-learning-tools-title">
                     <span class="theme-number" data-en="Theme 4" data-ja="テーマ 4">Theme 4</span>
                     <span data-en="Evaluation &amp; Learning Tools" data-ja="評価と学習ツール">Evaluation &amp; Learning Tools</span>

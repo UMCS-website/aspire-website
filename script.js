@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Smooth Scroll for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        // Keep native fragment navigation, focus and browser history for research themes.
+        if (anchor.closest('.research-nav')) return;
         anchor.addEventListener('click', function (e) {
             e.preventDefault();
 
