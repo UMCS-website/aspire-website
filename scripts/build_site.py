@@ -35,6 +35,17 @@ class Page(HTMLParser):
                 self.links.append(urlsplit(attrs[key]))
 
 
+def preview_html(html, name):
+    if html.count("<title>") != 1 or html.count("<body>") != 1:
+        raise ValueError(f"Cannot mark preview in {name}")
+    html = html.replace("<title>", '<meta name="robots" content="noindex, nofollow">\n    <title>[Preview] ')
+    html = html.replace("<body>", "<body>\n    " + BANNER)
+    for prop in ("og:url", "og:image"):
+        start = f'property="{prop}" content="{BASE}'
+        html = html.replace(start, start + "preview/")
+    return html
+
+
 def build(source, output, preview):
     output.mkdir(parents=True, exist_ok=False)
     assets = STATIC.copy()
@@ -45,13 +56,7 @@ def build(source, output, preview):
         html = (source / name).read_text(encoding="utf-8")
         url = BASE + ("" if name == "index.html" else name)
         if preview:
-            if html.count("<title>") != 1 or html.count("<body>") != 1:
-                raise ValueError(f"Cannot mark preview in {name}")
-            html = html.replace("<title>", '<meta name="robots" content="noindex, nofollow">\n    <title>[Preview] ')
-            html = html.replace("<body>", "<body>\n    " + BANNER)
-            for prop in ("og:url", "og:image"):
-                start = f'property="{prop}" content="{BASE}'
-                html = html.replace(start, start + "preview/")
+            html = preview_html(html, name)
         page = pages[name] = Page(html)
         prefix = BASE + ("preview/" if preview else "")
         if (page.meta.get("canonical") != url or
