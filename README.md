@@ -17,14 +17,15 @@ VS Codeの「ターミナル」→「新しいターミナル」で、プロジ�
 |---|---|---|---|
 | 1. 自分で確認 | `./site local` | 今いる作業ブランチの保存済みファイル | なし |
 | 2. メンバーに共有 | `./site preview` | 作業ブランチ → `preview` | 英語のコミット文、公開確認 |
-| 3. 正式公開 | `./site production` | 承認済みの `preview` → `main` | 確認済みSHA、英語のマージ文、公開確認 |
+| 3. 正式公開 | `./site production` | `preview` → `main` | 初回は公開用PRのタイトル、承認後はマージ文と公開確認 |
 
 自分で編集するときは手順0から始めます。Codexに依頼した場合は、通常は手順1のサーバーが起動済みです。案内されたURLを開いてください。**公開のために自分で `preview` や `main` に切り替える必要はありません。**
 
 Codexに次の段階を任せるときも、一度に一段階ずつ指示します。
 
 - ローカル確認後の例　「ローカルで確認したので、提案したコミット文でプレビューに公開して」
-- メンバー確認後の例　「SHA `<記録したSHA>` の全変更が承認されたので、本番公開して」
+- 承認依頼の例　「公開用PRを作成して。マージはまだしないで」
+- 承認後の例　「公開用PRが承認されたので、本番公開して」
 
 #### 初回の準備
 
@@ -90,25 +91,27 @@ VS Codeの「ソース管理」で変更を確認し、今回の対象だけが�
 2. 英語のコミット文を入力します。Codexが提示した案を貼り付けても構いません。例は `[Task 12] Add DOI links` です。
 3. 公開先が `preview` であることを確認して `y` を入力します。確認でEnterだけを押すと中止します。
 4. コミット、作業ブランチのpush、PR作成、チェック、マージ、Pages反映確認まで進みます。完了したら [共通プレビュー](https://umcs-website.github.io/aspire-website/preview/) を開きます。
-5. **表示された確認対象SHAをURLとセットで記録**し、メンバーに共有します。プレビューは検索除外指定があっても誰でも閲覧できます。レビュー中は変更を止めます。修正が必要なら最新の `origin/preview` から別名の作業ブランチを作り、新しいSHAで再確認します。
+5. メンバーに共通プレビューのURLを共有します。検索除外指定があっても誰でも閲覧できます。正式な公開承認は次の公開用PRに集めます。
 
-#### 3. メンバーの承認後に本番公開する
+#### 3. GitHubの公開用PRで承認を受けて本番公開する
 
-**今回のタスク以外も含め、previewの未公開分がすべて対象です。** 全件の承認を確認し、手順2で記録したSHAを用意します。未コミットの編集があるときは先に整理します。
+**今回のタスク以外も含め、previewの未公開分がすべて対象です。** 手元の編集を整理し、プレビューへの反映を確認してから進みます。コミットIDの記録・入力は不要です。
 
 ```sh
 ./site production
 ```
 
-1. 表示された差分とコミット一覧を読み、レビュー時に記録したSHAを貼り付けます。最新の `origin/preview` と一致しなければ停止します。新しい内容を再確認して承認を取り直してください。
-2. 英語のマージ文を入力します。例は `Release reviewed research updates` です。本番用に同じ変更を再コミットする必要はありません。
-3. 全件承認済みの場合だけ `y` と入力します。`preview` から `main` への公開用PRを通してマージし、配信結果を確認します。[正式サイト](https://umcs-website.github.io/aspire-website/) を開いて確認し、管理表を更新します。
+1. **公開用PRを作成する。** 差分とコミット一覧を読み、英語のPRタイトルを入力します。Enterで既定値も使えます。`y` で `preview` → `main` のPRを作成し、URLを表示して停止します。既存の公開用PRがあればそのPRを使います。
+2. **GitHubで承認を依頼する。** 公開用PRの「Reviewers」から、作成者以外の書き込み権限を持つメンバーに依頼します。レビュアーは共通プレビューと「Files changed」で全変更を確認し、「Review changes」→「Approve」→「Submit review」を選びます。タスク用PRの承認やコメントだけでは公開できません。
+3. **承認後に同じ `./site production` を再実行する。** 最新の変更に有効な承認が1件以上あり、未解決の修正依頼がなければ英語のマージ文を入力します。EnterでPRタイトルを使えます。公開先が `main` であることを確認して `y` を入力すると、必須チェックと承認を再確認してマージし、配信を検証します。[正式サイト](https://umcs-website.github.io/aspire-website/) を確認し、管理表に公開用PRと結果を記録します。
+
+レビュー中は `preview` の更新を止めます。修正が必要なら、最新の `origin/preview` から別の作業ブランチを作り、手順1・2を繰り返します。公開用PRの内容も更新されるため、同じPRで再度「Approve」を依頼します。古い承認や取り消された承認はコマンドが受け付けません。
 
 #### 途中で止まった場合
 
 - **認証**　このリポジトリのHTTPS形式の `origin` と、GitHubでpush・PR・Actionsにアクセスできる権限が必要です。Gitの認証情報を使用します。API用に環境変数 `GH_TOKEN` または `GITHUB_TOKEN` が設定されていればそちらを優先します。トークンはファイルやコミット文に書きません。
 - **チェック失敗・承認待ち**　表示された[PR](https://github.com/UMCS-website/aspire-website/pulls)を開き、エラーやレビュー依頼を確認します。マージ前なら、問題解消後に同じ公開コマンドを再実行できます。既存PRを利用します。編集した場合はローカル確認からやり直します。
-- **マージ済みで配信未確認**　[Actions](https://github.com/UMCS-website/aspire-website/actions)で「Check site」と「Pages」を確認します。マージは取り消されません。再度の公開操作をする前に、対象のSHAと配信先を確認してください。
+- **マージ済みで配信未確認**　[Actions](https://github.com/UMCS-website/aspire-website/actions)で「Check site」と「Pages」を確認します。マージは取り消されません。再度の公開操作をする前に、対象PRと配信先を確認してください。
 - **次の作業**　元の作業ブランチに残るので、手順0の `git fetch origin` から始めます。常設の `main` と `preview` は削除しません。
 
 #### 配信の仕組み
@@ -125,11 +128,11 @@ Open **Terminal → New Terminal** in VS Code. Run only the command for your cur
 |---|---|---|---|
 | 1. Check locally | `./site local` | Saved files on the current branch | Nothing |
 | 2. Share with reviewers | `./site preview` | Working branch → `preview` | English commit message and confirmation |
-| 3. Publish the release | `./site production` | Approved `preview` → `main` | Reviewed SHA, English merge message and confirmation |
+| 3. Publish the release | `./site production` | `preview` → `main` | Release PR title, then merge message and confirmation after approval |
 
 Start at step 0 when editing the site yourself. If Codex has already started the local server, open the URL it provided. **You can run all three commands from the working branch.**
 
-Ask Codex to proceed one stage at a time. For example, after local review, say “I checked the local site. Publish to preview with the suggested commit message.” After member approval, say “All changes at SHA `<reviewed SHA>` are approved. Publish that version to production.”
+Ask Codex to proceed one stage at a time. For example, after local review, say “I checked the local site. Publish to preview with the suggested commit message.” Next, say “Open the release PR and stop before merging.” After GitHub approval, say “The release PR is approved. Publish to production.”
 
 #### First-time setup
 
@@ -184,25 +187,27 @@ Inspect the changes in **Source Control**. Keep only the files for this task. **
 2. Enter an English commit message, such as `[Task 12] Add DOI links`, or paste the suggestion from Codex.
 3. Check that the destination is `preview` and type `y`. Pressing Enter alone at a confirmation prompt cancels the operation.
 4. The command commits the changes, pushes the working branch, opens a pull request (PR), checks it, merges it and verifies Pages deployment. Open the [shared preview](https://umcs-website.github.io/aspire-website/preview/).
-5. **Record the displayed commit SHA together with the URL** and share them with reviewers. Anyone can view the preview even though it requests exclusion from search engines. Freeze changes during review. For revisions after merging, create a new branch from the latest `origin/preview` and request review of the new SHA.
+5. Share the preview URL with reviewers. Anyone can view it even though it requests exclusion from search engines. Collect formal approval on the release PR in step 3.
 
-#### 3. Publish to production after member approval
+#### 3. Approve the release on GitHub and publish to production
 
-**The release includes every unpublished change on preview, across all tasks.** Confirm approval of the entire release, have the SHA recorded in step 2 ready and resolve any uncommitted work first.
+**The release includes every unpublished change on preview, across all tasks.** Resolve uncommitted work and verify the shared preview first. You do not need to record or enter commit IDs.
 
 ```sh
 ./site production
 ```
 
-1. Check the displayed changes and commits. Paste the reviewed SHA. If it differs from the latest `origin/preview`, the command stops. Review the new version and obtain approval again.
-2. Enter an English merge message, such as `Release reviewed research updates`. No second commit of the same edits is needed.
-3. Type `y` only after approval of all changes. The command merges a release PR from `preview` into `main` and verifies deployment. Check the [official site](https://umcs-website.github.io/aspire-website/) and update the tracker manually.
+1. **Open the release PR.** Check the diff and commit list. Enter an English PR title or press Enter for the default. Type `y` to create the `preview` → `main` PR. The command prints its URL and stops. If a release PR is already open, the command reuses it.
+2. **Request approval on GitHub.** Under **Reviewers**, select a team member with write access other than the PR author. Ask them to inspect the shared preview and the entire **Files changed** tab, then select **Review changes → Approve → Submit review**. Comments and approvals on individual task PRs do not count.
+3. **Run `./site production` again after approval.** The command requires at least one valid approval of the latest revision and no unresolved change requests. Enter an English merge message or press Enter to use the PR title. Check that the destination is `main` and type `y`. The command rechecks approvals and required checks, merges and verifies deployment. Inspect the [official site](https://umcs-website.github.io/aspire-website/) and record the release PR and outcome in the tracker.
+
+Freeze preview updates during review. If revisions are needed, start a new branch from the latest `origin/preview` and repeat steps 1 and 2. The release PR updates automatically. Request fresh approval on that PR. The command rejects stale or dismissed approvals.
 
 #### Troubleshooting
 
 - **Authentication** — Use this repository’s HTTPS `origin` and a GitHub account with push, PR and Actions access. The API uses `GH_TOKEN` or `GITHUB_TOKEN` if set, then falls back to Git credentials. Never put tokens in files or commit messages.
 - **Failed checks or pending approval** — Open the linked [PR](https://github.com/UMCS-website/aspire-website/pulls). Resolve the issue and rerun the same command if the PR is still open. It will reuse the existing PR. If you edited the site, repeat local review first.
-- **Merged but deployment unverified** — Check the “Check site” and “Pages” runs under [Actions](https://github.com/UMCS-website/aspire-website/actions). The merge remains in place. Verify the SHA and live URL before trying another release.
+- **Merged but deployment unverified** — Check the “Check site” and “Pages” runs under [Actions](https://github.com/UMCS-website/aspire-website/actions). The merge remains in place. Verify the release PR and live URL before trying another release.
 - **Next task** — You are still on the working branch. Start again with `git fetch origin` in step 0. Keep both permanent branches, `main` and `preview`.
 
 #### How deployment works

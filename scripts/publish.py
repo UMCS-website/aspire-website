@@ -94,19 +94,49 @@ class GitHub:
             return json.load(response)
 
 
-def integrate(api, head, target, sha, base, title):
+def find_pr(api, head, target):
     query = urlencode({"state": "open", "base": target,
                        "head": REPO.split("/")[0] + ":" + head})
     existing = api("pulls?" + query)
-    if existing:
-        pr = existing[0]
-    else:
-        pr = api("pulls", {
-            "head": head, "base": target, "title": title,
-            "body": f"{title}\n\nReview commit `{sha}` before merging into `{target}`.\n"
-                    f"Shared preview: {BASE}preview/\n"
-                    "Check site must pass. Verify the affected pages in both languages."
-        })
+    return existing[0] if existing else None
+
+
+def create_pr(api, head, target, title):
+    review = ("Review the entire release in Files changed and on the shared preview. "
+              "Use Approve on the latest revision to authorize publication."
+              if target == "main" else "Verify the affected pages in both languages.")
+    return api("pulls", {
+        "head": head, "base": target, "title": title,
+        "body": f"{title}\n\nShared preview: {BASE}preview/\n"
+                f"{review} Check site must pass."
+    })
+
+
+def check_reviews(api, path, pr):
+    # GitHub returns reviews in chronological order. Comments do not revoke votes.
+    latest = {}
+    page = 1
+    while True:
+        batch = api(f"{path}/reviews?per_page=100&page={page}")
+        for review in batch:
+            if review["state"] in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
+                latest[review["user"]["login"]] = review
+        if len(batch) < 100:
+            break
+        page += 1
+    require(not any(r["state"] == "CHANGES_REQUESTED" for r in latest.values()),
+            "公開前にPRの修正依頼を解決してください。")
+    if pr["base"]["ref"] != "main":
+        return
+    for login, review in latest.items():
+        if (review["state"] == "APPROVED" and review["commit_id"] == pr["head"]["sha"]
+                and review["user"]["type"] == "User" and login != pr["user"]["login"]
+                and api(f"collaborators/{login}/permission")["permission"] in {"admin", "maintain", "write"}):
+            return
+    raise SystemExit("公開用PRの最新版への承認待ちです。Approve 後に ./site production を再実行してください。")
+
+
+def integrate(api, pr, head, target, sha, base, title):
     print(pr["html_url"], flush=True)
     path = "pulls/" + str(pr["number"])
     for _ in range(60):
@@ -126,11 +156,7 @@ def integrate(api, head, target, sha, base, title):
         if (state == "clean" and pr["mergeable"]
                 and any(c["name"] == "check" and c["conclusion"] == "success" for c in checks)
                 and all(c["status"] == "completed" for c in checks)):
-            reviews = {}
-            for review in api(path + "/reviews?per_page=100"):
-                if review["state"] in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
-                    reviews[review["user"]["login"]] = review["state"]
-            require("CHANGES_REQUESTED" not in reviews.values(), "レビューの修正依頼を確認してください。")
+            check_reviews(api, path, pr)
             result = api(path + "/merge", {"sha": sha, "merge_method": "merge",
                                           "commit_title": title + f" (#{pr['number']})"}, "PUT")
             require(result["merged"], "マージされていません。PRを確認してください。")
@@ -142,7 +168,7 @@ def integrate(api, head, target, sha, base, title):
 def verify(api, target, sha):
     preview = target == "preview"
     url = BASE + ("preview/" if preview else "")
-    print(f"{target} にマージ済み {sha}\nPages の反映待ち {url}", flush=True)
+    print(f"{target} にマージ済み。Pages の反映待ち {url}", flush=True)
     for _ in range(60):
         runs = api("actions/runs?per_page=50")["workflow_runs"]
         pushes = [r for r in runs if r["event"] == "push" and r["head_sha"] == sha
@@ -169,7 +195,7 @@ def verify(api, target, sha):
         if preview and name in PAGES:
             expected = preview_html(expected.decode(), name).encode()
         require(data == expected, f"{name} の配信内容が一致しません。")
-    print(f"配信確認済み {url}\n確認対象SHA {sha}")
+    print(f"配信確認済み {url}")
 
 
 def check_private_files(cached=False):
@@ -218,7 +244,8 @@ def preview(api, base):
             "コミットに.local/が含まれています。")
     check_private_files()
     subprocess.run(["git", "push", "-u", "origin", head], check=True)
-    return integrate(api, head, "preview", sha, base, title)
+    pr = find_pr(api, head, "preview") or create_pr(api, head, "preview", title)
+    return integrate(api, pr, head, "preview", sha, base, title)
 
 
 def production(api, base, sha):
@@ -227,13 +254,24 @@ def production(api, base, sha):
     require(not git("diff", "--name-only", git("merge-base", base, sha), base),
             "mainに独自の変更があります。先にpreviewへ同期し、再レビューしてください。")
     print(git("diff", "--stat", base, sha))
-    print(git("log", "--oneline", "--no-merges", base + ".." + sha))
-    reviewed = input("メンバーが確認したpreviewのSHA（先頭12文字以上） > ").strip()
-    require(len(reviewed) >= 12 and sha.startswith(reviewed),
-            "承認済みSHAが最新previewと一致しません。公開を中止しました。")
-    title = comment("本番用マージコミットの英語メッセージ")
-    confirm("全変更が承認済みですか？ preview → main に正式公開します。")
-    return integrate(api, "preview", "main", sha, base, title)
+    print(git("log", "--format=%s", "--no-merges", base + ".." + sha))
+    pr = find_pr(api, "preview", "main")
+    if not pr:
+        title = comment("公開用PRの英語タイトル", "Publish reviewed site updates")
+        confirm("preview → main の公開用PRを作成しますか？ この段階では公開されません。")
+        pr = create_pr(api, "preview", "main", title)
+        print(f"公開用PRを作成しました。{pr['html_url']}")
+        print("GitHubで最新版の承認を受けてから ./site production を再実行してください。")
+        return None
+
+    print(f"公開用PR {pr['html_url']}")
+    require(pr["head"]["sha"] == sha and pr["base"]["sha"] == base,
+            "対象ブランチが更新されました。差分を確認して再実行してください。")
+    require(not pr["draft"], "公開用PRがドラフトです。")
+    check_reviews(api, "pulls/" + str(pr["number"]), pr)
+    title = comment("本番用マージコミットの英語メッセージ", pr["title"])
+    confirm("最新版への承認を確認しました。preview → main に正式公開しますか？")
+    return integrate(api, pr, "preview", "main", sha, base, title)
 
 
 def main():
@@ -257,6 +295,8 @@ def main():
     else:
         target = "main"
         merged = production(api, git("rev-parse", "origin/main"), preview_sha)
+        if merged is None:
+            return
     git("fetch", "origin", target)
     verify(api, target, merged)
 
